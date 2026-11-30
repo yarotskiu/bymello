@@ -88,6 +88,14 @@
 			aria-atomic="true"
 		>
 			{%- for block in section.blocks -%}
+				{%- liquid
+					assign image_loading = 'lazy'
+					assign image_priority = 'auto'
+					if forloop.first
+						assign image_loading = 'eager'
+						assign image_priority = 'high'
+					endif
+				-%}
         {%- liquid 
           assign remove_space_for_content_on_mobile = ''
           if block.settings.remove_space_for_content_on_mobile
@@ -143,7 +151,7 @@
 									{{
 										block.settings.image
 										| image_url: width: 3840
-										| image_tag: height: height, sizes: sizes, widths: widths, loading: 'eager', fetchpriority: 'high', alt: block.settings.image.alt, class: class
+										| image_tag: height: height, sizes: sizes, widths: widths, loading: image_loading, fetchpriority: image_priority, alt: block.settings.image.alt, class: class
 									}}
 							{%- else -%}
 								{%- assign placeholder_slide = forloop.index | modulo: 2 -%}
@@ -167,7 +175,7 @@
 									{{
 										block.settings.image_mb
 										| image_url: width: 1200
-										| image_tag: height: height, sizes: sizes, widths: widths, loading: 'eager', fetchpriority: 'high', alt: block.settings.image_mb.alt, class: 'medium-hide large-up-hide'
+										| image_tag: height: height, sizes: sizes, widths: widths, loading: image_loading, fetchpriority: image_priority, alt: block.settings.image_mb.alt, class: 'medium-hide large-up-hide'
 									}}
 							{%- endif -%}
 						</div>
