@@ -204,7 +204,7 @@
 
                 {%- liquid
                   assign is_sale25off = false
-                  if product.tags contains 'sale25off' or product.tags contains 'black-friday'
+                  if product.tags contains 'sale25off'
                     assign is_sale25off = true
                   endif
                 -%}
