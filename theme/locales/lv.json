@@ -246,6 +246,8 @@
       "sold_out": "Izpārdots",
       "unavailable": "Nav pieejams",
       "vendor": "Pārdevējs",
+      "material_wool_silk": "Vilna un zīds",
+      "material_wool_cotton": "Vilna un kokvilna",
       "value_unavailable": "{{ option_value }} — nav pieejams",
       "variant_sold_out_or_unavailable": "Variants izpārdots vai nav pieejams",
       "video_exit_message": "{{ title }} atver pilnekrāna video tajā pašā logā.",
