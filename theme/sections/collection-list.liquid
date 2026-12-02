@@ -2,6 +2,11 @@
 {%- if request.page_type == 'index' and section.location == 'template' and section.index > 1 and request.design_mode == false -%}
   {%- assign defer_styles = true -%}
 {%- endif -%}
+{%- assign defer_home_photo = false -%}
+{%- assign template_section_id = section.id | split: '__' | last -%}
+{%- if defer_styles and template_section_id == 'collection_list_RXGMLR' -%}
+  {%- assign defer_home_photo = true -%}
+{%- endif -%}
 {%- if template.name == 'page' and template.suffix == 'brands' -%}
   {%- comment -%}Keep this embedded grid stylesheet in sync with section-collection-list.css.{%- endcomment -%}
   {%- style -%}
@@ -131,6 +136,7 @@
               columns: columns,
               mobile_columns: mobile_image_columns,
               prioritize_image: prioritize_image,
+              defer_home_photo: defer_home_photo,
 							heading_size: block.settings.custom_title_size,
                 heading_size_mobile: block.settings.custom_title_size_mobile,
                 custom_title_weight: block.settings.custom_title_weight,
@@ -150,6 +156,7 @@
               columns: columns,
               mobile_columns: mobile_image_columns,
               prioritize_image: prioritize_image,
+              defer_home_photo: defer_home_photo,
               placeholder_image: placeholder_image,
               heading_size: block.settings.custom_title_size,
                 custom_title_weight: block.settings.custom_title_weight,

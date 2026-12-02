@@ -1,0 +1,6 @@
+{%- if defer -%}
+  {{- markup | replace: 'srcset="', 'data-home-photo-srcset="' | replace: 'src="', 'data-home-photo-src="' -}}
+  <noscript>{{ markup }}</noscript>
+{%- else -%}
+  {{- markup -}}
+{%- endif -%}

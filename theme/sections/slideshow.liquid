@@ -23,6 +23,37 @@
 -%}
 
 {%- style -%}
+  .slideshow__picture {
+    object-position: var(--slideshow-desktop-position);
+  }
+
+  .slideshow__picture > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .slideshow__media.animate--zoom-in > .slideshow__picture > img {
+    position: fixed;
+    height: 100vh;
+    transition: scale var(--duration-short) linear;
+    scale: var(--zoom-in-ratio);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .slideshow__media.animate--ambient > .slideshow__picture > img {
+      animation: animateAmbient 30s linear infinite;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .slideshow__picture {
+      object-position: var(--slideshow-mobile-position);
+    }
+  }
+
   #shopify-section-{{ section.id }} {
 		--padding-top: {{ section.settings.padding_top }}px;
 		--padding-bottom: {{ section.settings.padding_bottom }}px;
@@ -89,11 +120,20 @@
 		>
 			{%- for block in section.blocks -%}
 				{%- liquid
+					assign desktop_image = block.settings.image
+					assign mobile_image = block.settings.image_mb
 					assign image_loading = 'lazy'
 					assign image_priority = 'auto'
 					if forloop.first
 						assign image_loading = 'eager'
 						assign image_priority = 'high'
+					endif
+					if section.settings.image_behavior == 'ambient'
+						assign image_sizes = '120vw'
+						assign image_widths = '450, 660, 900, 1320, 1800, 2136, 2400, 3600, 7680'
+					else
+						assign image_sizes = '100vw'
+						assign image_widths = '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840'
 					endif
 				-%}
         {%- liquid 
@@ -132,51 +172,53 @@
 					</style>
 					<div class="slideshow-banner__item-wrapper slideshow-banner__item-wrapper--{{ section.settings.box_align }}">
 						<div class="slideshow__media banner__media media{% if block.settings.image == blank %} placeholder{% endif %}{% if section.settings.image_behavior != 'none' %} animate--{{ section.settings.image_behavior }}{% endif %}">
-							{%- if block.settings.image -%}
-								{%- liquid
-									assign height = block.settings.image.width | divided_by: block.settings.image.aspect_ratio | round
-									assign class = ''
-									if block.settings.image_mb != blank 
-									assign class = 'small-hide'
-									endif
-
-									if section.settings.image_behavior == 'ambient'
-										assign sizes = '120vw'
-										assign widths = '450, 660, 900, 1320, 1800, 2136, 2400, 3600, 7680'
-									else
-										assign sizes = '100vw'
-										assign widths = '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840'
-									endif
-								-%}
-									{{
-										block.settings.image
-										| image_url: width: 3840
-										| image_tag: height: height, sizes: sizes, widths: widths, loading: image_loading, fetchpriority: image_priority, alt: block.settings.image.alt, class: class
-									}}
+							{%- if desktop_image != blank and mobile_image != blank -%}
+							  {%- liquid
+							    assign mobile_url = mobile_image | image_url: width: 1200
+							    assign mobile_tag = mobile_url | image_tag: widths: image_widths
+							    assign mobile_srcset = mobile_url | escape
+							    if mobile_tag contains ' srcset="'
+							      assign mobile_srcset = mobile_tag | split: ' srcset="' | last | split: '"' | first
+							    endif
+							  -%}
+							  <picture
+							    class="slideshow__picture"
+							    {% if forloop.first and section.location == 'template' and section.index == 1 %}data-slideshow-preload{% endif %}
+							    style="--slideshow-desktop-position: {{ desktop_image.presentation.focal_point | default: '50% 50%' }}; --slideshow-mobile-position: {{ mobile_image.presentation.focal_point | default: '50% 50%' }};"
+							  >
+							    <source
+							      media="(max-width: 749px)"
+							      srcset="{{ mobile_srcset }}"
+							      sizes="{{ image_sizes }}"
+							      width="{{ mobile_image.width }}"
+							      height="{{ mobile_image.height }}"
+							    >
+							    {{
+							      desktop_image
+							      | image_url: width: 3840
+							      | image_tag: sizes: image_sizes, widths: image_widths, loading: image_loading, fetchpriority: image_priority, style: 'object-position: inherit'
+							    }}
+							  </picture>
+							{%- elsif desktop_image != blank -%}
+							  {{
+							    desktop_image
+							    | image_url: width: 3840
+							    | image_tag: sizes: image_sizes, widths: image_widths, loading: image_loading, fetchpriority: image_priority
+							  }}
 							{%- else -%}
-								{%- assign placeholder_slide = forloop.index | modulo: 2 -%}
-								{%- if placeholder_slide == 1 -%}
-									{{ 'hero-apparel-2' | placeholder_svg_tag: 'placeholder-svg' }}
-								{%- else -%}
-									{{ 'hero-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
-								{%- endif -%}
-							{%- endif -%}
-							{%- if block.settings.image_mb != blank  -%}
-								{%- liquid
-									assign height = block.settings.image_mb.width | divided_by: block.settings.image_mb.aspect_ratio | round
-									if section.settings.image_behavior == 'ambient'
-										assign sizes = '120vw'
-										assign widths = '450, 660, 900, 1320, 1800, 2136, 2400, 3600, 7680'
-									else
-										assign sizes = '100vw'
-										assign widths = '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840'
-									endif
-								-%}
-									{{
-										block.settings.image_mb
-										| image_url: width: 1200
-										| image_tag: height: height, sizes: sizes, widths: widths, loading: image_loading, fetchpriority: image_priority, alt: block.settings.image_mb.alt, class: 'medium-hide large-up-hide'
-									}}
+							  {%- assign placeholder_slide = forloop.index | modulo: 2 -%}
+							  {%- if placeholder_slide == 1 -%}
+							    {{ 'hero-apparel-2' | placeholder_svg_tag: 'placeholder-svg' }}
+							  {%- else -%}
+							    {{ 'hero-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+							  {%- endif -%}
+							  {%- if mobile_image != blank -%}
+							    {{
+							      mobile_image
+							      | image_url: width: 1200
+							      | image_tag: sizes: image_sizes, widths: image_widths, loading: image_loading, fetchpriority: image_priority, class: 'medium-hide large-up-hide'
+							    }}
+							  {%- endif -%}
 							{%- endif -%}
 						</div>
 

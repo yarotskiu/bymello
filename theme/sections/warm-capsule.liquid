@@ -13,6 +13,11 @@
 {%- liquid
   assign products = section.settings.products
   assign percent = section.settings.discount_percent
+  assign defer_home_photo = false
+  assign template_section_id = section.id | split: '__' | last
+  if defer_styles and template_section_id == 'warm_capsule_Wn7Kq2'
+    assign defer_home_photo = true
+  endif
 -%}
 
 {%- style -%}
@@ -87,6 +92,7 @@
               show_color_variants: true,
               columns: 3,
               mobile_columns: 1,
+              defer_home_photo: defer_home_photo,
               bundle_price_text: bundle_price_text,
               section_id: section.id
             %}

@@ -1,0 +1,47 @@
+{%- style -%}
+  img[data-home-photo-src] { visibility: hidden; }
+{%- endstyle -%}
+<script>
+  (() => {
+    const main = document.getElementById('MainContent');
+    const photos = main.querySelectorAll('img[data-home-photo-src]');
+    if (!photos.length) return;
+
+    const firstSlide = main.querySelector('picture[data-slideshow-preload] img');
+    let observer;
+    let released = false;
+    function release() {
+      if (released) return;
+      released = true;
+      observer?.disconnect();
+      for (const photo of photos) {
+        // Preserve a product photo already chosen through a swatch.
+        if (!photo.hasAttribute('src')) {
+          if (photo.dataset.homePhotoSrcset) photo.srcset = photo.dataset.homePhotoSrcset;
+          photo.src = photo.dataset.homePhotoSrc;
+        }
+        delete photo.dataset.homePhotoSrcset;
+        delete photo.dataset.homePhotoSrc;
+      }
+    }
+
+    if (!firstSlide) {
+      release();
+      return;
+    }
+
+    // The paint entry confirms that the image is visible, including when it came from cache.
+    if (window.PerformanceObserver?.supportedEntryTypes?.includes('largest-contentful-paint')) {
+      observer = new PerformanceObserver((list) => {
+        if (list.getEntries().some((entry) => entry.element === firstSlide)) release();
+      });
+      observer.observe({type: 'largest-contentful-paint', buffered: true});
+    }
+
+    const releaseAfterPaint = () => requestAnimationFrame(() => requestAnimationFrame(release));
+    // Fall back when paint timing is unavailable or stops after early user input.
+    if (document.readyState === 'complete') releaseAfterPaint();
+    else window.addEventListener('load', releaseAfterPaint, {once: true});
+    firstSlide.addEventListener('error', release, {once: true});
+  })();
+</script>

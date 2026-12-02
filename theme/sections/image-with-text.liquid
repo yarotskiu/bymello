@@ -17,6 +17,11 @@
 
 {%- liquid
   assign fetch_priority = 'auto'
+  assign defer_home_photo = false
+  assign template_section_id = section.id | split: '__' | last
+  if defer_styles and request.page_type == 'index' and template_section_id == 'image_with_text_FNz9dk'
+    assign defer_home_photo = true
+  endif
   if section.index == 1
     assign fetch_priority = 'high'
   endif
@@ -50,11 +55,14 @@
               (min-width: 750px) calc((100vw - 130px) / 2), calc((100vw - 50px) / 2)
             {%- endcapture -%}
               {%- endif -%}
-              {{
-                section.settings.image
-                | image_url: width: 1500
-                | image_tag: sizes: sizes, widths: widths, fetchpriority: fetch_priority, alt: section.settings.image.alt
-              }}
+              {%- capture section_photo -%}
+                {{
+                  section.settings.image
+                  | image_url: width: 1500
+                  | image_tag: sizes: sizes, widths: widths, fetchpriority: fetch_priority, alt: section.settings.image.alt
+                }}
+              {%- endcapture -%}
+              {%- render 'deferred-home-photo', markup: section_photo, defer: defer_home_photo -%}
             {%- else -%}
               {{ 'detailed-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
             {%- endif -%}

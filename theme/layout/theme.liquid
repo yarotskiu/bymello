@@ -7,6 +7,23 @@
     {%- if request.page_type == 'index' -%}
       {%- if content_for_layout contains 'data-bf-hero-first' -%}
         {%- render 'bf-hero-image', device: 'desktop', layer: 'bg', preload: true -%}
+      {%- elsif content_for_layout contains 'data-slideshow-preload' -%}
+        {%- comment -%}Use the first slide's own responsive candidates so the browser reuses the preload.{%- endcomment -%}
+        {%- liquid
+          assign first_slide_picture = content_for_layout | split: 'data-slideshow-preload' | last | split: '</picture>' | first
+          assign first_slide_mobile = first_slide_picture | split: '<source' | last | split: '>' | first
+          assign first_slide_desktop = first_slide_picture | split: '<img' | last | split: '>' | first
+        -%}
+        {%- if first_slide_mobile contains ' srcset="' and first_slide_desktop contains ' srcset="' -%}
+          {%- liquid
+            assign mobile_srcset = first_slide_mobile | split: ' srcset="' | last | split: '"' | first
+            assign mobile_sizes = first_slide_mobile | split: ' sizes="' | last | split: '"' | first
+            assign desktop_srcset = first_slide_desktop | split: ' srcset="' | last | split: '"' | first
+            assign desktop_sizes = first_slide_desktop | split: ' sizes="' | last | split: '"' | first
+          -%}
+          <link rel="preload" as="image" media="(max-width: 749px)" imagesrcset="{{ mobile_srcset }}" imagesizes="{{ mobile_sizes }}" fetchpriority="high">
+          <link rel="preload" as="image" media="(width > 749px)" imagesrcset="{{ desktop_srcset }}" imagesizes="{{ desktop_sizes }}" fetchpriority="high">
+        {%- endif -%}
       {%- endif -%}
     {%- endif -%}
     {%- if template.name == 'product' and template.suffix == blank -%}
@@ -534,6 +551,9 @@
     <main id="MainContent" class="content-for-layout focus-none" role="main" tabindex="-1">
       {{ content_for_layout }}
     </main>
+    {%- if request.page_type == 'index' and request.design_mode == false -%}
+      {%- render 'release-home-photos' -%}
+    {%- endif -%}
 
     {% sections 'features-group' %}
     {% sections 'footer-group' %}

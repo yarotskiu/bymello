@@ -122,6 +122,7 @@
 					tabindex="-1"
 					>
           <div class="media media--transparent media--hover-effect">
+            {%- capture collection_photo -%}
             <img
               srcset="
                 {%- if display_image.width >= 165 -%}{{ display_image | image_url: width: 165 }} 165w,{%- endif -%}
@@ -156,6 +157,12 @@
               {% if prioritize_image %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
               class="motion-reduce"
             >
+            {%- endcapture -%}
+            {%- if defer_home_photo -%}
+              {%- render 'deferred-home-photo', markup: collection_photo, defer: true -%}
+            {%- else -%}
+              {{- collection_photo -}}
+            {%- endif -%}
           </div>
         </a>
       {%- endif -%}

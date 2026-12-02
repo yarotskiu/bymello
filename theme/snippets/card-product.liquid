@@ -164,7 +164,11 @@
                         {%- endif %}>
                       {%- endcapture -%}
                       {%- if forloop.first -%}
-                        {{- card_slide_image -}}
+                        {%- if defer_home_photo -%}
+                          {%- render 'deferred-home-photo', markup: card_slide_image, defer: true -%}
+                        {%- else -%}
+                          {{- card_slide_image -}}
+                        {%- endif -%}
                       {%- else -%}
                         <noscript data-card-slide-image>{{ card_slide_image }}</noscript>
                       {%- endif -%}
