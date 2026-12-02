@@ -354,7 +354,7 @@
       "text": "A capsule of three wool base layers. Organic wool and organic cotton in a fine rib knit, regulates temperature and moisture.",
       "note": "The discount applies automatically when two or more capsule items are in the cart.",
       "delivery": "Free delivery from €50.",
-      "two_price": "{{ price }} when buying two or more",
+      "two_price": "{{ price }} when buying two or more items from the collection",
       "cart_title": "Add one more capsule item and get 25% off",
       "cart_applied": "25% off applied to the capsule items",
       "cart_more": "Add one more item with the same discount",
