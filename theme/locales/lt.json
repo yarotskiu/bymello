@@ -245,6 +245,8 @@
       "sold_out": "Išparduota",
       "unavailable": "Nepasiekiamas",
       "vendor": "Tiekėjas",
+      "material_wool_silk": "Vilna ir šilkas",
+      "material_wool_cotton": "Vilna ir medvilnė",
       "value_unavailable": "{{ option_value }} – nepasiekiama",
       "variant_sold_out_or_unavailable": "Variantas išparduotas arba nepasiekiamas",
       "video_exit_message": "{{ title }} atidaro viso ekrano vaizdo įrašą tame pačiame lange.",

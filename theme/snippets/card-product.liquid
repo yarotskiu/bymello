@@ -760,6 +760,11 @@
                 <span class="visually-hidden">{{ 'accessibility.vendor' | t }}</span>
                 <div class="caption-with-letter-spacing light">{{ card_product.vendor }}</div>
               {%- endif -%}
+              {%- if card_product.tags contains 'wool-silk' -%}
+                <div class="caption light">{{ 'products.product.material_wool_silk' | t }}</div>
+              {%- elsif card_product.tags contains 'wool-cotton' -%}
+                <div class="caption light">{{ 'products.product.material_wool_cotton' | t }}</div>
+              {%- endif -%}
             </div>
             <button type="button" class="bm-wishlist-btn card-title-row__wishlist" aria-label="Save to wishlist"
               data-wl-id="{{ card_product.id }}"

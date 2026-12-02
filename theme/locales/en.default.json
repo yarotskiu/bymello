@@ -245,6 +245,8 @@
       "sold_out": "Sold Out",
       "unavailable": "Unavailable",
       "vendor": "Vendor",
+      "material_wool_silk": "Wool and silk",
+      "material_wool_cotton": "Wool and cotton",
       "value_unavailable": "{{ option_value }} - Unavailable",
       "variant_sold_out_or_unavailable": "Variant sold out or unavailable",
       "video_exit_message": "{{ title }} opens full screen video in same window.",
