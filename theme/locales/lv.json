@@ -363,7 +363,7 @@
       "text": "Trīs vilnas apakšslāņa preču kapsula. Organiskā vilna un organiskā kokvilna smalkā rievotā trikotāžā regulē temperatūru un mitrumu.",
       "note": "Atlaide tiek piemērota automātiski, kad grozā ir divas vai vairāk kapsulas preces.",
       "delivery": "Bezmaksas piegāde no 50 €.",
-      "two_price": "{{ price }}, pērkot divas vai vairāk",
+      "two_price": "{{ price }}, pērkot divas vai vairāk kolekcijas preces",
       "cart_title": "Pievienojiet vēl vienu kapsulas preci un saņemiet 25% atlaidi",
       "cart_applied": "Kapsulas precēm piemērota 25% atlaide",
       "cart_more": "Pievienojiet vēl vienu preci ar tādu pašu atlaidi",
