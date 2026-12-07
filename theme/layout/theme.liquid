@@ -112,6 +112,7 @@
     {%- endif -%}
 
     {{ content_for_header }}
+    {%- render 'geo-country' -%}
 
     {%- liquid
       assign header_font_light = settings.type_header_font | font_modify: 'weight', '300'
