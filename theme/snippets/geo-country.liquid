@@ -1,0 +1,38 @@
+{%- if localization.available_countries.size > 1 -%}
+  <script>
+    (async () => {
+      const storageKey = 'bymello:geo-country';
+      if (window.Shopify?.designMode) return;
+      try {
+        if (localStorage.getItem(storageKey)) return;
+        const root = window.Shopify.routes.root;
+        const response = await fetch(
+          `${root}browsing_context_suggestions.json?country[enabled]=true&country[exclude]=${window.Shopify.country}`
+        );
+        if (!response.ok) return;
+        const { suggestions } = await response.json();
+        localStorage.setItem(storageKey, '1');
+        const country = suggestions?.[0]?.parts?.country?.handle;
+        if (!country) return;
+        const form = document.createElement('form');
+        form.method = 'post';
+        form.action = `${root}localization`;
+        form.hidden = true;
+        const fields = {
+          form_type: 'localization',
+          _method: 'put',
+          country_code: country,
+          return_to: location.pathname + location.search + location.hash,
+        };
+        for (const [name, value] of Object.entries(fields)) {
+          const input = document.createElement('input');
+          input.name = name;
+          input.value = value;
+          form.append(input);
+        }
+        document.documentElement.append(form);
+        form.submit();
+      } catch {}
+    })();
+  </script>
+{%- endif -%}
