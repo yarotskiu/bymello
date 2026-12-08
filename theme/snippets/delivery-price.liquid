@@ -1,0 +1,14 @@
+{%- liquid
+  case localization.country.iso_code
+    when 'LT'
+      assign locker_price = 299
+    when 'LV'
+      assign locker_price = 499
+    when 'EE'
+      assign locker_price = 699
+  endcase
+-%}
+{%- if locker_price -%}
+  {%- assign formatted_price = locker_price | money -%}
+  {{- 'sections.delivery_price.text' | t: price: formatted_price -}}
+{%- endif -%}

@@ -359,6 +359,9 @@
     }
   },
   "sections": {
+    "delivery_price": {
+      "text": "Piegāde uz pakomātu {{ price }}, bez maksas no 50 €"
+    },
     "warm_capsule": {
       "badge": "{{ percent }}% atlaide, pērkot divas vai vairāk preces",
       "heading": "Silta ziema",
@@ -370,7 +373,6 @@
       "cart_applied": "Kapsulas precēm piemērota 25% atlaide",
       "cart_more": "Pievienojiet vēl vienu preci ar tādu pašu atlaidi",
       "cart_offer_price": "{{ price }} ar atlaidi, ietaupāt {{ saved }}",
-      "cart_free_shipping": "Bezmaksas piegāde uz pakomātu no 50 €!",
       "button": "Iepirkties kapsulā"
     },
     "announcements": {
