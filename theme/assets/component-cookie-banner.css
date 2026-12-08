@@ -177,3 +177,17 @@ html body #shopify-pc__prefs__header-save:focus-visible {
     order: 3;
   }
 }
+
+@media screen and (min-width: 750px) {
+  #shopify-pc__banner .shopify-pc__banner__btn-manage-prefs {
+    order: 0;
+  }
+
+  #shopify-pc__banner .shopify-pc__banner__btn-decline {
+    order: 1;
+  }
+
+  #shopify-pc__banner .shopify-pc__banner__btn-accept {
+    order: 2;
+  }
+}

@@ -19,10 +19,9 @@
   endif
 -%}
 {%- if show_offer -%}
-  {%- assign discounted_total = cart.total_price | minus: welcome_discount | money -%}
   {{ 'component-newsletter.css' | asset_url | stylesheet_tag }}
   <div class="cart-subscribe-offer">
-    <p class="cart-subscribe-offer__title">{{ 'sections.subscribe_offer.title' | t: price: discounted_total }}</p>
+    <p class="cart-subscribe-offer__title">{{ 'sections.subscribe_offer.title' | t }}</p>
     {%- form 'customer', id: id, class: 'newsletter-form', return_to: routes.cart_url -%}
       <input type="hidden" name="contact[tags]" value="newsletter">
       {%- if form.posted_successfully? -%}

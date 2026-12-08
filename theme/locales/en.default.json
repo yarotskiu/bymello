@@ -351,8 +351,7 @@
   },
   "sections": {
     "subscribe_offer": {
-      "tag": "Welcome -20% on your first order",
-      "title": "Subscribe and pay {{ price }}",
+      "title": "Subscribe and get 20% off your first order",
       "success": "Subscribed. Use the same email at checkout and the 20% is applied automatically.",
       "consent": "You can unsubscribe at any time. Privacy policy",
       "total_savings": "Total savings {{ amount }}"

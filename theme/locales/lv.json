@@ -360,8 +360,7 @@
   },
   "sections": {
     "subscribe_offer": {
-      "tag": "Welcome -20% on your first order",
-      "title": "Abonējiet un maksājiet {{ price }}",
+      "title": "Abonējiet un saņemiet 20 % atlaidi pirmajam pasūtījumam",
       "success": "Abonements apstiprināts. Noformējot norādiet to pašu e-pastu, un 20 % atlaide tiks piemērota automātiski.",
       "consent": "Abonementu varat atcelt jebkurā laikā. Privātuma politika",
       "total_savings": "Kopējais ietaupījums {{ amount }}"
