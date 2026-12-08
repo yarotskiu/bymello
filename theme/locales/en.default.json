@@ -353,7 +353,8 @@
     "subscribe_offer": {
       "title": "Subscribe and get 20% off your first order",
       "success": "Subscribed. Use the same email at checkout and the 20% is applied automatically.",
-      "consent": "You can unsubscribe at any time. Privacy policy",
+      "consent": "Unsubscribe anytime",
+      "privacy": "Privacy policy",
       "total_savings": "Total savings {{ amount }}"
     },
     "delivery_price": {

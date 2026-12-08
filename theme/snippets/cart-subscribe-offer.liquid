@@ -21,42 +21,52 @@
 {%- if show_offer -%}
   {{ 'component-newsletter.css' | asset_url | stylesheet_tag }}
   <div class="cart-subscribe-offer">
-    <p class="cart-subscribe-offer__title">{{ 'sections.subscribe_offer.title' | t }}</p>
     {%- form 'customer', id: id, class: 'newsletter-form', return_to: routes.cart_url -%}
       <input type="hidden" name="contact[tags]" value="newsletter">
       {%- if form.posted_successfully? -%}
         <p class="cart-subscribe-offer__success" role="status" data-newsletter-success>{{ 'sections.subscribe_offer.success' | t }}</p>
       {%- else -%}
-        <div class="newsletter-form__field-wrapper">
-          <div class="field">
-            <input
-              id="{{ id }}-email"
-              type="email"
-              name="contact[email]"
-              class="field__input"
-              autocomplete="email"
-              autocapitalize="off"
-              autocorrect="off"
-              placeholder="{{ 'newsletter.label' | t }}"
-              required
-            >
-            <label class="field__label" for="{{ id }}-email">{{ 'newsletter.label' | t }}</label>
-            <button type="submit" class="newsletter-form__button field__button" name="commit" aria-label="{{ 'newsletter.button_label' | t }}">
-              {% render 'icon-short-arrow' %}
-            </button>
+        <details class="cart-subscribe-offer__details"{% if form.errors %} open{% endif %}>
+          <summary class="cart-subscribe-offer__title">{{ 'sections.subscribe_offer.title' | t }} <span aria-hidden="true">→</span></summary>
+          <div class="newsletter-form__field-wrapper">
+            <div class="field">
+              <input
+                id="{{ id }}-email"
+                type="email"
+                name="contact[email]"
+                class="field__input"
+                autocomplete="email"
+                autocapitalize="off"
+                autocorrect="off"
+                placeholder="{{ 'newsletter.label' | t }}"
+                required
+              >
+              <label class="field__label" for="{{ id }}-email">{{ 'newsletter.label' | t }}</label>
+              <button type="submit" class="newsletter-form__button field__button" name="commit" aria-label="{{ 'newsletter.button_label' | t }}">
+                {% render 'icon-short-arrow' %}
+              </button>
+            </div>
           </div>
-        </div>
-        <small class="cart-subscribe-offer__consent clr-text-foreground-secondary">
-          <a href="{{ pages['privacy-policy'].url }}" class="link link-with-underline">{{ 'sections.subscribe_offer.consent' | t }}</a>
-        </small>
+          <small class="cart-subscribe-offer__consent clr-text-foreground-secondary">
+            {{ 'sections.subscribe_offer.consent' | t }} ·
+            <a href="{{ pages['privacy-policy'].url }}" class="link">{{ 'sections.subscribe_offer.privacy' | t }}</a>
+          </small>
+        </details>
       {%- endif -%}
     {%- endform -%}
   </div>
   <style>
-    .cart-subscribe-offer { margin: 1.5rem 0; text-align: center; }
-    .cart-subscribe-offer p { margin: 0 0 0.8rem; text-align: center; }
+    .cart-subscribe-offer { margin: 0.4rem 0 0.8rem; text-align: left; }
+    .cart-subscribe-offer .newsletter-form { align-items: stretch; max-width: none; margin: 0; }
+    .cart-subscribe-offer__title { display: block; cursor: pointer; list-style: none; text-decoration: underline; text-underline-offset: 0.3rem; }
+    .cart-subscribe-offer__title::-webkit-details-marker { display: none; }
+    .cart-subscribe-offer__title span { display: inline-block; text-decoration: none; }
+    .cart-subscribe-offer__details[open] .cart-subscribe-offer__title { margin-bottom: 0.8rem; text-decoration: none; }
+    .cart-subscribe-offer__details[open] .cart-subscribe-offer__title span { display: none; }
+    .cart-subscribe-offer__success { margin: 0; }
+    .cart-subscribe-offer__consent { display: block; margin-top: 0.4rem; font-size: 1.1rem; }
+    .cart-subscribe-offer__consent a { text-decoration: underline; }
     .cart-subscribe-offer .field__label { visibility: hidden; }
     .cart-subscribe-offer .field__input::placeholder { color: rgb(var(--color-foreground)); opacity: 0.6; }
-    .cart-subscribe-offer .newsletter-form { margin: 0 auto; }
   </style>
 {%- endif -%}
