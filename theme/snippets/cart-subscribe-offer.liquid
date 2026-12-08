@@ -53,6 +53,7 @@
               <label class="field__label" for="{{ id }}-email">{{ 'newsletter.label' | t }}</label>
               <button type="submit" class="newsletter-form__button field__button" name="commit" aria-label="{{ 'newsletter.button_label' | t }}">
                 {% render 'icon-short-arrow' %}
+                <span class="cart-subscribe-offer__spinner" aria-hidden="true"></span>
               </button>
             </div>
           </div>
@@ -62,9 +63,14 @@
           </small>
         </details>
     {%- endform -%}
-    <p class="cart-subscribe-offer__status" role="status" data-pending="{{ 'sections.subscribe_offer.pending' | t }}" data-failed="{{ 'sections.subscribe_offer.failed' | t }}" hidden></p>
+    <p class="cart-subscribe-offer__status" role="status" data-failed="{{ 'sections.subscribe_offer.failed' | t }}" hidden></p>
   </div>
   <style>
+    .cart-subscribe-offer__spinner { display: none; width: 1.8rem; height: 1.8rem; border: 0.2rem solid rgba(var(--color-foreground), 0.25); border-top-color: rgb(var(--color-foreground)); border-radius: 50%; animation: cart-subscribe-spin 0.8s linear infinite; }
+    @keyframes cart-subscribe-spin { to { transform: rotate(360deg); } }
+    .cart-subscribe-offer.is-busy .field__button svg { display: none; }
+    .cart-subscribe-offer.is-busy .cart-subscribe-offer__spinner { display: inline-block; }
+    .cart-subscribe-offer.is-busy .field__button { pointer-events: none; }
     .cart-subscribe-offer__status { margin: 0.6rem 0 0; font-size: 1.3rem; }
     .cart-subscribe-offer { margin: 0.4rem 0 0.8rem; text-align: left; }
     .cart-subscribe-offer .newsletter-form { align-items: stretch; max-width: none; margin: 0; }

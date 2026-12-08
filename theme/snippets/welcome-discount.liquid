@@ -4,7 +4,8 @@
     const thanksKey = 'bymello:subscribe-thanks';
     const source = 'welcome-discount';
     const pendingLifetime = 10 * 60 * 1000;
-    const retryDelays = [0, 2000, 3000, 5000, 10000, 20000];
+    const retryDelay = 1500;
+    const maxAttempts = 26;
     const frameName = 'bymello-subscribe-frame';
     let running = false;
 
@@ -19,9 +20,15 @@
     };
 
     const setStatus = (state) => {
-      document.querySelectorAll('.cart-subscribe-offer__status').forEach((status) => {
-        status.textContent = status.dataset[state] ?? '';
-        status.hidden = !state;
+      document.querySelectorAll('.cart-subscribe-offer').forEach((offer) => {
+        const busy = state === 'pending';
+        offer.classList.toggle('is-busy', busy);
+        const button = offer.querySelector('button[type="submit"]');
+        button?.setAttribute('aria-busy', busy);
+        const status = offer.querySelector('.cart-subscribe-offer__status');
+        if (!status) return;
+        status.textContent = state === 'failed' ? status.dataset.failed : '';
+        status.hidden = state !== 'failed';
       });
     };
 
@@ -48,7 +55,7 @@
       if (!form.closest('.cart-subscribe-offer')) return;
       submitInBackground(form);
       setStatus('pending');
-      setTimeout(applyDiscount, 2000);
+      setTimeout(applyDiscount, retryDelay);
     }, true);
 
     const attachEmailToCart = async (email, cartToken) => {
@@ -74,8 +81,8 @@
       try {
         const cart = await (await fetch(`${window.Shopify.routes.root}cart.js`)).json();
         if (cart.item_count) {
-          for (const delay of retryDelays) {
-            await new Promise((resolve) => setTimeout(resolve, delay));
+          for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+            if (attempt) await new Promise((resolve) => setTimeout(resolve, retryDelay));
             if (await attachEmailToCart(pending.email, cart.token)) {
               setStatus('');
               sessionStorage.removeItem(pendingKey);
