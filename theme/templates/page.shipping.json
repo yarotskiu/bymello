@@ -48,7 +48,7 @@
           "type": "item",
           "settings": {
             "heading": "Shipping Cost",
-            "text": "<p><strong>Lithuania: </strong></p><ul><li>free delivery to an Omniva parcel locker for orders from €50; </li><li>for orders under €50 — €2.99.</li></ul><p><strong>Latvia: </strong></p><ul><li>free delivery to an Omniva parcel locker for orders from €50; </li><li>for orders under €50 — €4.99.</li></ul><p><strong>Estonia: </strong></p><ul><li>free delivery to an Omniva parcel locker for orders from €50;</li><li>For orders under €50 — €4.99.</li></ul>",
+            "text": "<p><strong>Lithuania: </strong></p><ul><li>free parcel locker delivery for orders from €50;</li><li>parcel locker for orders under €50 — €2.99;</li><li>courier to your door — €4.99.</li></ul><p><strong>Latvia: </strong></p><ul><li>free parcel locker delivery for orders from €50;</li><li>parcel locker for orders under €50 — €4.99;</li><li>courier to your door — €6.99.</li></ul><p><strong>Estonia: </strong></p><ul><li>free parcel locker delivery for orders from €50;</li><li>parcel locker for orders under €50 — €6.99;</li><li>courier to your door — €8.99.</li></ul>",
             "heading_color": "secondary"
           }
         },
@@ -64,7 +64,7 @@
           "type": "item",
           "settings": {
             "heading": "Shipping Method and Timeframe",
-            "text": "<p>Delivery is handled through Omniva parcel lockers — your order is delivered to the locker closest to you.</p><p>Typical delivery times are:</p><ul><li>Lithuania – 2–3 days</li><li>Latvia – 3–5 days</li><li>Estonia – 3–5 days</li></ul>",
+            "text": "<p>We deliver to parcel lockers or by courier to your door.</p><p>Parcel lockers: LP Express, Omniva, SmartPosti and Venipak in Lithuania and Latvia; Omniva, SmartPosti, Venipak and Unisend in Estonia.</p><p>Typical delivery times to a parcel locker:</p><ul><li>Lithuania – 2–3 days</li><li>Latvia – 3–5 days</li><li>Estonia – 3–5 days</li></ul>",
             "heading_color": "secondary"
           }
         }
