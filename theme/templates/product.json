@@ -45,12 +45,6 @@
             "show_newsletter_discount_price": true
           }
         },
-        "certifications_9kQeXm": {
-          "type": "certifications",
-          "settings": {
-            "space": "mb-2_4 mb-lg-2_4"
-          }
-        },
         "variant_picker": {
           "type": "variant_picker",
           "settings": {
@@ -211,7 +205,6 @@
         "judge_me_reviews_preview_badge_wLQDeF",
         "sku",
         "price",
-        "certifications_9kQeXm",
         "variant_picker",
         "quantity_selector",
         "inventory_37kwAJ",

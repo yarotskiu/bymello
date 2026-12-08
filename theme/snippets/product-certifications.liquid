@@ -15,7 +15,7 @@
   assign certifications = product.metafields.custom.certifications.value
 -%}
 {%- if certifications != blank -%}
-  <ul class="product-certifications list-unstyled{% if class %} {{ class }}{% endif %}" {{ block.shopify_attributes }}>
+  <ul class="product-certifications list-unstyled{% if class %} {{ class }}{% endif %}"{% if class %} {{ block.shopify_attributes }}{% endif %}>
     {%- for value in certifications -%}
       {%- assign badge_icon = blank -%}
       {%- assign badge_full_color = false -%}
