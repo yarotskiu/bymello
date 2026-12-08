@@ -33,9 +33,6 @@
 {%- if show_offer -%}
   {{ 'component-newsletter.css' | asset_url | stylesheet_tag }}
   <div class="cart-subscribe-offer">
-    {%- if id == 'CartDrawerSubscribe' -%}
-      <a href="{{ routes.cart_url }}#CartPageSubscribe" class="cart-subscribe-offer__title cart-subscribe-offer__link">{{ 'sections.subscribe_offer.title' | t }} <span aria-hidden="true">→</span></a>
-    {%- else -%}
     {%- form 'customer', id: id, class: 'newsletter-form', return_to: routes.cart_url -%}
       <input type="hidden" name="contact[tags]" value="newsletter">
         <details class="cart-subscribe-offer__details"{% if form.errors %} open{% endif %}>
@@ -65,9 +62,10 @@
           </small>
         </details>
     {%- endform -%}
-    {%- endif -%}
+    <p class="cart-subscribe-offer__status" role="status" data-pending="{{ 'sections.subscribe_offer.pending' | t }}" data-failed="{{ 'sections.subscribe_offer.failed' | t }}" hidden></p>
   </div>
   <style>
+    .cart-subscribe-offer__status { margin: 0.6rem 0 0; font-size: 1.3rem; }
     .cart-subscribe-offer { margin: 0.4rem 0 0.8rem; text-align: left; }
     .cart-subscribe-offer .newsletter-form { align-items: stretch; max-width: none; margin: 0; }
     .cart-subscribe-offer__title { display: block; cursor: pointer; list-style: none; text-decoration: underline; text-underline-offset: 0.3rem; }
@@ -75,8 +73,7 @@
     .cart-subscribe-offer__title span { display: inline-block; text-decoration: none; }
     .cart-subscribe-offer__details[open] .cart-subscribe-offer__title { margin-bottom: 0.8rem; text-decoration: none; }
     .cart-subscribe-offer__details[open] .cart-subscribe-offer__title span { display: none; }
-    .cart-subscribe-offer__link { color: inherit; }
-    html.welcome-subscribed .cart-subscribe-offer__details, html.welcome-subscribed .cart-subscribe-offer__link { display: none; }
+    html.welcome-subscribed .cart-subscribe-offer__details { display: none; }
     .cart-subscribe-offer__consent { display: block; margin-top: 0.4rem; font-size: 1.1rem; }
     .cart-subscribe-offer__consent a { text-decoration: underline; }
     .cart-subscribe-offer .field__label { visibility: hidden; }
