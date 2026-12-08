@@ -539,7 +539,6 @@
   },
   "sections": {
     "subscribe_offer": {
-      "pending": "Prenumeruojama…",
       "failed": "Nepavyko patvirtinti prenumeratos. Pasinaudokite forma puslapio apačioje.",
       "thanks_applied": "Ačiū, kad užsiprenumeravote! 20 % nuolaida pritaikyta.",
       "title": "Užsiprenumeruokite ir gaukite 20 % nuolaidą pirmam užsakymui",
