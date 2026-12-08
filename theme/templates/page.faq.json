@@ -96,7 +96,7 @@
             "heading": "How much does shipping cost?",
             "heading_size": "h5",
             "icon": "none",
-            "row_content": "<p>Lithuania: free to an Omniva parcel locker for orders from €50, under €50 — €2.99.</p><p>Latvia: free for orders from €50, under €50 — €4.99.</p><p>Estonia: free for orders from €50, under €50 — €4.99.</p>",
+            "row_content": "<p>Parcel locker delivery is free for orders from €50. Under €50: Lithuania — €2.99, Latvia — €4.99, Estonia — €6.99.</p><p>Courier to your door: Lithuania — €4.99, Latvia — €6.99, Estonia — €8.99.</p>",
             "page": ""
           }
         },
@@ -116,7 +116,7 @@
             "heading": "How is my order shipped, and how long does it take?",
             "heading_size": "h5",
             "icon": "none",
-            "row_content": "<p>Delivery is handled through Omniva parcel lockers, to the one closest to you. Typically: Lithuania — 2–3 days, Latvia and Estonia — 3–5 days.</p>",
+            "row_content": "<p>We deliver to parcel lockers (you choose one at checkout) or by courier to your door. Typical delivery to a locker: Lithuania — 2–3 days, Latvia and Estonia — 3–5 days.</p>",
             "page": ""
           }
         },
