@@ -236,8 +236,8 @@
         "unit_price": "Vieneto kaina"
       },
       "newsletter_discount": {
-        "prefix_html": "Arba {{ price }} už",
-        "trigger": "nauji prenumeratoriai",
+        "prefix_html": "Arba {{ price }}",
+        "trigger": "naujiems prenumeratoriams",
         "subscribe": "Prenumeruoti",
         "suffix": "."
       },
