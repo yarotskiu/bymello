@@ -129,20 +129,6 @@
                       {% endif %}
                     </td>
 
-                    {%- liquid
-                      assign welcome_unit = 0
-                      assign welcome_line = 0
-                      if item.product.gift_card? == false and item.product.compare_at_price_max == 0 and item.line_level_discount_allocations.size == 0
-                        assign welcome_unit = item.final_price | times: 0.2 | floor
-                        assign welcome_line = item.final_line_price | times: 0.2 | floor
-                      endif
-                      if customer and customer.orders_count > 0
-                        assign welcome_unit = 0
-                        assign welcome_line = 0
-                      endif
-                      assign display_price = item.final_price | minus: welcome_unit
-                      assign display_line_price = item.final_line_price | minus: welcome_line
-                    -%}
                     <td class="cart-item__details">
                       {%- if settings.show_vendor -%}
                         <p class="caption-with-letter-spacing">{{ item.product.vendor }}</p>
@@ -187,17 +173,13 @@
                         {%- for discount in item.line_level_discount_allocations -%}
                                 {% render 'cart-discount-tag', label: discount.discount_application.title, amount: discount.amount %}
                                 {%- endfor -%}
-                                {%- if welcome_line > 0 -%}
-                                {%- assign welcome_label = 'sections.subscribe_offer.tag' | t -%}
-                                {% render 'cart-discount-tag', label: welcome_label, amount: welcome_line %}
-                                {%- endif -%}
                       </ul>
                     </td>
 
                     <td class="cart-item__totals right small-hide medium-hide large-up-hide">
                       {%- render 'loading-spinner' -%}
                       <div class="cart-item__price-wrapper">
-                        {%- if item.original_line_price != display_line_price -%}
+                        {%- if item.original_line_price != item.final_line_price -%}
                           <dl class="cart-item__discounted-prices">
                             <dt class="visually-hidden">
                               {{ 'products.product.price.regular_price' | t }}
@@ -211,7 +193,7 @@
                               {{ 'products.product.price.sale_price' | t }}
                             </dt>
                             <dd class="price price--end">
-                              {{ display_line_price | money }}
+                              {{ item.final_line_price | money }}
                             </dd>
                           </dl>
                         {%- else -%}
@@ -413,7 +395,7 @@
                     <td class="cart-item__totals right">
                       {%- render 'loading-spinner' -%}
                       <div class="cart-item__price-wrapper h5 fw-400">
-                        {%- if item.original_line_price != display_line_price -%}
+                        {%- if item.original_line_price != item.final_line_price -%}
                           <dl class="cart-item__discounted-prices"> 
                             <dt class="visually-hidden">
                               {{ 'products.product.price.regular_price' | t }}
@@ -427,7 +409,7 @@
                               {{ 'products.product.price.sale_price' | t }}
                             </dt>
                             <dd class="price price--end {% if settings.custom_cart_price_color_enable %}cart-custom-color-sale-price{% endif %}">
-                              {{ display_line_price | money }}
+                              {{ item.final_line_price | money }}
                             </dd>													
                           </dl>
                         {%- else -%}
