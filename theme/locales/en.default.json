@@ -351,12 +351,6 @@
   },
   "sections": {
     "subscribe_offer": {
-      "failed": "We couldn't confirm the subscription. Please use the form at the bottom of the page.",
-      "thanks_applied": "Thank you for subscribing! Your 20% discount is applied.",
-      "title": "Subscribe and get 20% off your first order",
-      "success": "Subscribed. Use the same email at checkout and the 20% is applied automatically.",
-      "consent": "Unsubscribe anytime",
-      "privacy": "Privacy policy",
       "total_savings": "Total savings {{ amount }}"
     },
     "delivery_price": {

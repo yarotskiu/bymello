@@ -539,12 +539,6 @@
   },
   "sections": {
     "subscribe_offer": {
-      "failed": "Nepavyko patvirtinti prenumeratos. Pasinaudokite forma puslapio apačioje.",
-      "thanks_applied": "Ačiū, kad užsiprenumeravote! 20 % nuolaida pritaikyta.",
-      "title": "Užsiprenumeruokite ir gaukite 20 % nuolaidą pirmam užsakymui",
-      "success": "Užsiprenumeravote. Apmokėdami nurodykite tą patį el. paštą – 20 % nuolaida bus pritaikyta automatiškai.",
-      "consent": "Atsisakyti galite bet kada",
-      "privacy": "Privatumo politika",
       "total_savings": "Iš viso sutaupyta {{ amount }}"
     },
     "delivery_price": {

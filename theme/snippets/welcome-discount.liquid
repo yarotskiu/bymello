@@ -1,36 +1,11 @@
 <script>
   (() => {
     const pendingKey = 'bymello:subscribe-pending';
-    const thanksKey = 'bymello:subscribe-thanks';
     const source = 'welcome-discount';
     const pendingLifetime = 10 * 60 * 1000;
     const retryDelay = 1500;
     const maxAttempts = 26;
-    const frameName = 'bymello-subscribe-frame';
     let running = false;
-
-    const submitInBackground = (form) => {
-      if (!document.getElementsByName(frameName).length) {
-        const frame = document.createElement('iframe');
-        frame.name = frameName;
-        frame.hidden = true;
-        document.body.append(frame);
-      }
-      form.target = frameName;
-    };
-
-    const setStatus = (state) => {
-      document.querySelectorAll('.cart-subscribe-offer').forEach((offer) => {
-        const busy = state === 'pending';
-        offer.classList.toggle('is-busy', busy);
-        const button = offer.querySelector('button[type="submit"]');
-        button?.setAttribute('aria-busy', busy);
-        const status = offer.querySelector('.cart-subscribe-offer__status');
-        if (!status) return;
-        status.textContent = state === 'failed' ? status.dataset.failed : '';
-        status.hidden = state !== 'failed';
-      });
-    };
 
     const readPending = () => {
       try {
@@ -41,21 +16,12 @@
       return null;
     };
 
-    const showThanks = (state) => {
-      sessionStorage.setItem(thanksKey, state);
-      document.documentElement.classList.add(`welcome-${state}`);
-    };
-
     document.addEventListener('submit', (event) => {
       const form = event.target;
       if (!form.querySelector?.('input[name="form_type"][value="customer"]')) return;
       const email = form.querySelector('input[name="contact[email]"]')?.value.trim();
       if (!email) return;
       sessionStorage.setItem(pendingKey, JSON.stringify({ email, at: Date.now() }));
-      if (!form.closest('.cart-subscribe-offer')) return;
-      submitInBackground(form);
-      setStatus('pending');
-      setTimeout(applyDiscount, retryDelay);
     }, true);
 
     const attachEmailToCart = async (email, cartToken) => {
@@ -84,25 +50,16 @@
           for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
             if (attempt) await new Promise((resolve) => setTimeout(resolve, retryDelay));
             if (await attachEmailToCart(pending.email, cart.token)) {
-              setStatus('');
               sessionStorage.removeItem(pendingKey);
-              showThanks('applied');
               if (onCartPage()) location.reload();
               else if (typeof publish === 'function') publish(PUB_SUB_EVENTS.cartUpdate, { source });
               break;
             }
           }
-          if (readPending()) setStatus('failed');
         }
       } catch {}
       running = false;
     };
-
-    const thanks = sessionStorage.getItem(thanksKey);
-    if (thanks) document.documentElement.classList.add(`welcome-${thanks}`);
-    if (new URLSearchParams(location.search).get('customer_posted') === 'true' && thanks !== 'applied') {
-      showThanks('subscribed');
-    }
 
     document.addEventListener('DOMContentLoaded', () => {
       if (typeof subscribe === 'function') {
