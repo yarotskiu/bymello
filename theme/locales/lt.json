@@ -538,6 +538,9 @@
     }
   },
   "sections": {
+    "delivery_price": {
+      "text": "Pristatymas į paštomatą {{ price }}, nemokamai nuo 50 €"
+    },
     "warm_capsule": {
       "badge": "{{ percent }} % nuolaida perkant du ar daugiau",
       "heading": "Šilta žiema",
@@ -549,7 +552,6 @@
       "cart_applied": "25 % nuolaida pritaikyta kapsulės prekėms",
       "cart_more": "Pridėkite dar vieną vienetą su ta pačia nuolaida",
       "cart_offer_price": "{{ price }} su nuolaida, sutaupote {{ saved }}",
-      "cart_free_shipping": "Nemokamas pristatymas į paštomatą nuo 50 €!",
       "button": "Peržiūrėti kapsulę"
     },
     "announcements": {

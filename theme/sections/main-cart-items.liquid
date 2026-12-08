@@ -39,20 +39,12 @@
         <h1 class="title title-wrapper--no-top-margin {{ section.settings.heading_size }} {{ section.settings.heading_font_family }} {{ section.settings.heading_weight }} {% if settings.animations_reveal_on_scroll %} scroll-trigger animate--text {% endif %}">
           {{ 'sections.cart.title' | t }}
         </h1>
-        {%- case localization.country.iso_code -%}
-          {%- when 'EE' -%}
-            <div class="description clr-text-foreground-secondary rte {% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
-              <p>{{ 'sections.warm_capsule.cart_free_shipping' | t }}</p>
-            </div>
-          {%- when 'LV' -%}
-            <div class="description clr-text-foreground-secondary rte {% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
-              <p>{{ 'sections.warm_capsule.cart_free_shipping' | t }}</p>
-            </div>
-          {%- when 'LT' -%}
-            <div class="description clr-text-foreground-secondary rte {% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
-              <p>{{ 'sections.warm_capsule.cart_free_shipping' | t }}</p>
-            </div>
-        {%- endcase -%}
+        {%- capture delivery_price -%}{%- render 'delivery-price' -%}{%- endcapture -%}
+        {%- if delivery_price != blank -%}
+          <div class="description clr-text-foreground-secondary rte {% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}">
+            <p>{{ delivery_price }}</p>
+          </div>
+        {%- endif -%}
       </div>
       <div class="cart-items__countdown-wrapper">
         {%- for block in section.blocks -%}

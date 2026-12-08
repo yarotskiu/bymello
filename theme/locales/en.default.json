@@ -350,6 +350,9 @@
     }
   },
   "sections": {
+    "delivery_price": {
+      "text": "Parcel locker delivery {{ price }}, free from 50 €"
+    },
     "warm_capsule": {
       "badge": "{{ percent }}% off when buying two or more",
       "heading": "Warm Winter",
@@ -361,7 +364,6 @@
       "cart_applied": "25% off applied to the capsule items",
       "cart_more": "Add one more item with the same discount",
       "cart_offer_price": "{{ price }} with the discount, you save {{ saved }}",
-      "cart_free_shipping": "Free parcel locker delivery from €50!",
       "button": "Shop the capsule"
     },
     "announcements": {

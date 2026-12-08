@@ -875,6 +875,10 @@
 									card_button_outline: block.settings.card_button_outline,
 									buy_it_now_button_capitalize: block.settings.buy_it_now_button_capitalize
                 -%}
+                {%- capture delivery_price -%}{%- render 'delivery-price' -%}{%- endcapture -%}
+                {%- if delivery_price != blank and product.selected_or_first_available_variant.requires_shipping -%}
+                  <p class="product__delivery-price clr-text-foreground-secondary">{{ delivery_price }}</p>
+                {%- endif -%}
               {%- when 'rating' -%}
                 {%- if product.metafields.reviews.rating.value != blank -%}
                   <div class="rating-wrapper {{  block.settings.space }}">
