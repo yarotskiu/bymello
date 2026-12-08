@@ -23,9 +23,7 @@
   <div class="cart-subscribe-offer">
     {%- form 'customer', id: id, class: 'newsletter-form', return_to: routes.cart_url -%}
       <input type="hidden" name="contact[tags]" value="newsletter">
-      {%- if form.posted_successfully? -%}
-        <p class="cart-subscribe-offer__success" role="status" data-newsletter-success>{{ 'sections.subscribe_offer.success' | t }}</p>
-      {%- else -%}
+      <p class="cart-subscribe-offer__success" role="status"{% if form.posted_successfully? %} data-newsletter-success{% endif %}>{{ 'sections.subscribe_offer.success' | t }}</p>
         <details class="cart-subscribe-offer__details"{% if form.errors %} open{% endif %}>
           <summary class="cart-subscribe-offer__title">{{ 'sections.subscribe_offer.title' | t }} <span aria-hidden="true">→</span></summary>
           <div class="newsletter-form__field-wrapper">
@@ -52,7 +50,6 @@
             <a href="{{ pages['privacy-policy'].url }}" class="link">{{ 'sections.subscribe_offer.privacy' | t }}</a>
           </small>
         </details>
-      {%- endif -%}
     {%- endform -%}
   </div>
   <style>
@@ -63,10 +60,27 @@
     .cart-subscribe-offer__title span { display: inline-block; text-decoration: none; }
     .cart-subscribe-offer__details[open] .cart-subscribe-offer__title { margin-bottom: 0.8rem; text-decoration: none; }
     .cart-subscribe-offer__details[open] .cart-subscribe-offer__title span { display: none; }
-    .cart-subscribe-offer__success { margin: 0; }
+    .cart-subscribe-offer__success { display: none; margin: 0; font-weight: 600; }
+    html.welcome-subscribed .cart-subscribe-offer__success { display: block; }
+    html.welcome-subscribed .cart-subscribe-offer__details { display: none; }
     .cart-subscribe-offer__consent { display: block; margin-top: 0.4rem; font-size: 1.1rem; }
     .cart-subscribe-offer__consent a { text-decoration: underline; }
     .cart-subscribe-offer .field__label { visibility: hidden; }
     .cart-subscribe-offer .field__input::placeholder { color: rgb(var(--color-foreground)); opacity: 0.6; }
   </style>
+  <script>
+    (() => {
+      const key = 'bymello:welcome-subscribed';
+      const justSubscribed = new URLSearchParams(location.search).get('customer_posted') === 'true';
+      try {
+        if (justSubscribed) sessionStorage.setItem(key, '1');
+        if (justSubscribed || sessionStorage.getItem(key)) document.documentElement.classList.add('welcome-subscribed');
+      } catch {}
+      if (justSubscribed && location.hash.endsWith('Subscribe')) {
+        window.addEventListener('load', () => {
+          document.getElementById('CartPageSubscribe')?.scrollIntoView({ block: 'center' });
+        }, { once: true });
+      }
+    })();
+  </script>
 {%- endif -%}

@@ -1,0 +1,66 @@
+<script>
+  (() => {
+    const emailKey = 'bymello:subscribe-email';
+    const confirmedKey = 'bymello:subscribe-confirmed';
+    const source = 'welcome-discount';
+    let running = false;
+
+    document.addEventListener('submit', (event) => {
+      const form = event.target;
+      if (!form.querySelector?.('input[name="form_type"][value="customer"]')) return;
+      const email = form.querySelector('input[name="contact[email]"]')?.value.trim();
+      if (email) sessionStorage.setItem(emailKey, email);
+    }, true);
+
+    const onCartPage = () => location.pathname.replace(/\/$/, '').endsWith('/cart');
+
+    const attachEmailToCart = async (email) => {
+      const root = window.Shopify.routes.root;
+      const cart = await (await fetch(`${root}cart.js`)).json();
+      if (!cart.item_count) return false;
+      const response = await fetch('/api/2026-07/graphql.json', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          query: 'mutation($id: ID!, $email: String!) { cartBuyerIdentityUpdate(cartId: $id, buyerIdentity: { email: $email }) { cart { lines(first: 100) { nodes { discountAllocations { discountedAmount { amount } } } } } } }',
+          variables: { id: `gid://shopify/Cart/${cart.token}`, email }
+        })
+      });
+      const result = await response.json();
+      const lines = result.data?.cartBuyerIdentityUpdate?.cart?.lines.nodes ?? [];
+      return lines.some((line) => line.discountAllocations.length > 0);
+    };
+
+    const applyDiscount = async () => {
+      const email = sessionStorage.getItem(emailKey);
+      if (!email || !sessionStorage.getItem(confirmedKey) || running) return;
+      running = true;
+      try {
+        for (let attempt = 0; attempt < 5; attempt += 1) {
+          if (await attachEmailToCart(email)) {
+            sessionStorage.removeItem(emailKey);
+            sessionStorage.removeItem(confirmedKey);
+            if (onCartPage()) location.reload();
+            else if (typeof publish === 'function') publish(PUB_SUB_EVENTS.cartUpdate, { source });
+            break;
+          }
+          await new Promise((resolve) => setTimeout(resolve, 2000));
+        }
+      } catch {}
+      running = false;
+    };
+
+    if (new URLSearchParams(location.search).get('customer_posted') === 'true') {
+      sessionStorage.setItem(confirmedKey, '1');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (typeof subscribe === 'function') {
+        subscribe(PUB_SUB_EVENTS.cartUpdate, (event) => {
+          if (event?.source !== source) applyDiscount();
+        });
+      }
+      applyDiscount();
+    });
+  })();
+</script>
