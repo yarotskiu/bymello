@@ -538,6 +538,13 @@
     }
   },
   "sections": {
+    "subscribe_offer": {
+      "tag": "Welcome -20% on your first order",
+      "title": "Užsiprenumeruokite ir mokėkite {{ price }}",
+      "success": "Užsiprenumeravote. Apmokėdami nurodykite tą patį el. paštą – 20 % nuolaida bus pritaikyta automatiškai.",
+      "consent": "Prenumeratos galite bet kada atsisakyti. Privatumo politika",
+      "total_savings": "Iš viso sutaupyta {{ amount }}"
+    },
     "delivery_price": {
       "text": "Pristatymas į paštomatą {{ price }}, nemokamai nuo 50 €"
     },

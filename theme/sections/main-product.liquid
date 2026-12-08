@@ -202,15 +202,10 @@
                   {%- endform -%}
                 </div>
 
-                {%- liquid
-                  assign is_sale25off = false
-                  if product.tags contains 'sale25off'
-                    assign is_sale25off = true
-                  endif
-                -%}
-                {%- if block.settings.show_newsletter_discount_price and is_sale25off == false -%}
+                {%- if block.settings.show_newsletter_discount_price and product.compare_at_price_max == 0 and product.gift_card? == false -%}
                   {%- liquid
-                    assign newsletter_discount_price = product.selected_or_first_available_variant.price | times: 0.8 | round
+                    assign newsletter_discount_amount = product.selected_or_first_available_variant.price | times: 0.2 | floor
+                    assign newsletter_discount_price = product.selected_or_first_available_variant.price | minus: newsletter_discount_amount
                     if settings.currency_code_enabled
                       assign newsletter_discount_price = newsletter_discount_price | money_with_currency
                     else
@@ -537,7 +532,11 @@
                 {%- if block.settings.metafield_key != blank -%}
                   {%- assign tab_metafield = product.metafields.custom[block.settings.metafield_key] -%}
                 {%- endif -%}
-                {%- unless tab_metafield.value == blank and block.settings.content == blank and block.settings.page.content == blank -%}
+                {%- assign tab_certifications = blank -%}
+                {%- if block.settings.metafield_key == 'ingredients' -%}
+                  {%- assign tab_certifications = product.metafields.custom.certifications.value -%}
+                {%- endif -%}
+                {%- unless tab_metafield.value == blank and block.settings.content == blank and block.settings.page.content == blank and tab_certifications == blank -%}
                 <div class="product__accordion accordion quick-add-hidden {{  block.settings.space }}" {{ block.shopify_attributes }}>
                   <details id="Details-{{ block.id }}-{{ section.id }}"{% if block.settings.open_row %} open{% endif %}>
                     <summary>
@@ -555,6 +554,9 @@
                       {%- else -%}
                         {{ block.settings.content }}
                         {{ block.settings.page.content }}
+                      {%- endif -%}
+                      {%- if tab_certifications != blank -%}
+                        {% render 'product-certifications', product: product, block: block %}
                       {%- endif -%}
                     </div>
                   </details>
@@ -875,10 +877,6 @@
 									card_button_outline: block.settings.card_button_outline,
 									buy_it_now_button_capitalize: block.settings.buy_it_now_button_capitalize
                 -%}
-                {%- capture delivery_price -%}{%- render 'delivery-price' -%}{%- endcapture -%}
-                {%- if delivery_price != blank and product.selected_or_first_available_variant.requires_shipping -%}
-                  <p class="product__delivery-price clr-text-foreground-secondary">{{ delivery_price }}</p>
-                {%- endif -%}
               {%- when 'rating' -%}
                 {%- if product.metafields.reviews.rating.value != blank -%}
                   <div class="rating-wrapper {{  block.settings.space }}">
@@ -973,7 +971,11 @@
 										assign icon_with_text_class = icon_with_text_class | append: ' block-borders'
 									endif
                 %}
-                {% render 'icon-with-text', block: block, class: icon_with_text_class %}
+                {%- assign delivery_price = '' -%}
+                {%- if product.selected_or_first_available_variant.requires_shipping -%}
+                  {%- capture delivery_price -%}{%- render 'delivery-price' -%}{%- endcapture -%}
+                {%- endif -%}
+                {% render 'icon-with-text', block: block, class: icon_with_text_class, delivery_text: delivery_price %}
               {%- when 'certifications' -%}
                 {% render 'product-certifications', product: product, block: block, class: block.settings.space %}
             {%- endcase -%}
@@ -1122,6 +1124,11 @@
     </script>
   </div>
 </section>
+
+<style>
+  product-info .product__sku:has(+ .product__price-container) { margin-bottom: 1.2rem !important; }
+  product-info .product__price-container ~ .product__newsletter-discount { margin-top: -0.6rem; }
+</style>
 
 {% schema %}
 {

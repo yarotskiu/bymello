@@ -99,6 +99,15 @@
 									</p>
                 </div>
 
+              {%- if cart.total_discount > 0 -%}
+              <ul class="discounts list-unstyled">
+                {%- assign savings_amount = cart.total_discount | money -%}
+                {%- assign savings_label = 'sections.subscribe_offer.total_savings' | t: amount: savings_amount -%}
+                {% render 'cart-discount-tag', label: savings_label, modifier: 'cart-total-savings' %}
+              </ul>
+              {%- endif -%}
+              {% render 'cart-subscribe-offer', id: 'CartPageSubscribe' %}
+
                 <small class="tax-note caption-large rte clr-text-foreground-secondary">
                   {%- if cart.taxes_included and shop.shipping_policy.body != blank -%}
                     {{ 'sections.cart.taxes_included_and_shipping_policy_html' | t: link: pages.shipping.url }}
@@ -112,6 +121,7 @@
                 </small>
               </div>
             {%- else -%}
+
               <div class="cart__ctas" {{ block.shopify_attributes }}>
                 <noscript>
                   <button type="submit" class="cart__update-button button button--outline" form="cart">

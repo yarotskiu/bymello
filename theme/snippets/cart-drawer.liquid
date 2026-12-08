@@ -286,6 +286,20 @@
                             {% endif %}
                           </td>
 
+                          {%- liquid
+                            assign welcome_unit = 0
+                            assign welcome_line = 0
+                            if item.product.gift_card? == false and item.product.compare_at_price_max == 0 and item.line_level_discount_allocations.size == 0
+                              assign welcome_unit = item.final_price | times: 0.2 | floor
+                              assign welcome_line = item.final_line_price | times: 0.2 | floor
+                            endif
+                            if customer and customer.orders_count > 0
+                              assign welcome_unit = 0
+                              assign welcome_line = 0
+                            endif
+                            assign display_price = item.final_price | minus: welcome_unit
+                            assign display_line_price = item.final_line_price | minus: welcome_line
+                          -%}
                           <td class="cart-item__details" role="cell" headers="CartDrawer-ColumnProduct">
                             {%- if settings.show_vendor -%}
                               <p class="caption-with-letter-spacing light">{{ item.product.vendor }}</p>
@@ -295,28 +309,9 @@
                               {{- item.product.title | escape -}}
                             </a>
 
-                            {%- if item.original_price != item.final_price -%}
-                              <div class="cart-item__discounted-prices">
-																<span class="visually-hidden">
-                                  {{ 'products.product.price.sale_price' | t }}
-                                </span>															
-                                <span class="visually-hidden">
-                                  {{ 'products.product.price.regular_price' | t }}
-                                </span>
-																<strong class="cart-item__final-price product-option {% if settings.custom_cart_price_color_enable %}cart-custom-color-sale-price{% endif %}">
-                                  {{ item.final_price | money }}
-                                </strong>
-                                <s class="cart-item__old-price product-option {% if settings.custom_cart_price_color_enable %}cart-custom-color-old-price{% endif %}">
-                                  {{- item.original_price | money -}}
-                                </s> 
-                              </div>
-                            {%- else -%}
-                              <div class="product-option fw-500 {% if settings.custom_cart_price_color_enable %}cart-custom-color-regular-price{% endif %}">
-                                {{ item.original_price | money }}
-                              </div>
-                            {%- endif -%}
 
                             
+
 
                             {%- if item.product.has_only_default_variant == false
                               or item.properties.size != 0
@@ -324,15 +319,7 @@
                             -%}
                               <dl>
                                 {%- if item.product.has_only_default_variant == false -%}
-                                  {%- for option in item.options_with_values -%}
-                                    <div class="product-option">
-                                      <dt>{{ option.name }}:</dt>
-                                      <dd>
-                                        {{ option.value -}}
-                                        {%- unless forloop.last %}, {% endunless %}
-                                      </dd>
-                                    </div>
-                                  {%- endfor -%}
+                                  <div class="product-option">{{ item.variant.title }}</div>
                                 {%- endif -%}
 
                                 {%- for property in item.properties -%}
@@ -368,31 +355,32 @@
                               aria-label="{{ 'customer.order.discount' | t }}"
                             >
                               {%- for discount in item.line_level_discount_allocations -%}
-                                <li class="discounts__discount">
-                                  {%- render 'icon-discount' -%}
-                                  {{ discount.discount_application.title }}
-                                </li>
-                              {%- endfor -%}
+                                {% render 'cart-discount-tag', label: discount.discount_application.title, amount: discount.amount %}
+                                {%- endfor -%}
+                                {%- if welcome_line > 0 -%}
+                                {%- assign welcome_label = 'sections.subscribe_offer.tag' | t -%}
+                                {% render 'cart-discount-tag', label: welcome_label, amount: welcome_line %}
+                                {%- endif -%}
                             </ul>
                           </td>
 
                           <td class="cart-item__totals right" role="cell" headers="CartDrawer-ColumnTotal">
                             {%- render 'loading-spinner' -%}
                             <div class="cart-item__price-wrapper h5 fw-400">
-                              {%- if item.original_line_price != item.final_line_price -%}
+                              {%- if item.original_line_price != display_line_price -%}
                                 <div class="cart-item__discounted-prices">
-																	<span class="visually-hidden">
-                                    {{ 'products.product.price.sale_price' | t }}
-                                  </span>
-                                  <span class="price price--end fw-400 {% if settings.custom_cart_price_color_enable %}cart-custom-color-sale-price{% endif %}">
-                                    {{ item.final_line_price | money }}
-                                  </span>
 																	<span class="visually-hidden">
                                     {{ 'products.product.price.regular_price' | t }}
                                   </span>
                                   <s class="cart-item__old-price price price--end h5 fw-400 {% if settings.custom_cart_price_color_enable %}cart-custom-color-old-price{% endif %}">
                                     {{ item.original_line_price | money }}
                                   </s>
+																	<span class="visually-hidden">
+                                    {{ 'products.product.price.sale_price' | t }}
+                                  </span>
+                                  <span class="price price--end fw-400 {% if settings.custom_cart_price_color_enable %}cart-custom-color-sale-price{% endif %}">
+                                    {{ display_line_price | money }}
+                                  </span>
                                 </div>
                               {%- else -%}
                                 <span class="price price--end {% if settings.custom_cart_price_color_enable %}cart-custom-color-regular-price{% endif %}">
@@ -738,6 +726,15 @@
 						</p>
           </div>
 
+        {%- if cart.total_discount > 0 -%}
+        <ul class="discounts list-unstyled">
+          {%- assign savings_amount = cart.total_discount | money -%}
+          {%- assign savings_label = 'sections.subscribe_offer.total_savings' | t: amount: savings_amount -%}
+          {% render 'cart-discount-tag', label: savings_label, modifier: 'cart-total-savings' %}
+        </ul>
+        {%- endif -%}
+        {% render 'cart-subscribe-offer', id: 'CartDrawerSubscribe' %}
+
           <small class="tax-note caption-large rte clr-text-foreground-secondary">
             {%- if cart.taxes_included and shop.shipping_policy.body != blank -%}
               {{ 'sections.cart.taxes_included_and_shipping_policy_html' | t: link: pages.shipping.url }}
@@ -750,6 +747,7 @@
             {%- endif -%}
           </small>
         </div>
+
 
         <!-- CTAs -->
 
@@ -805,3 +803,22 @@
     });
   });
 </script>
+
+<style>
+  :is(cart-items, cart-drawer) .cart-item__details .cart-item__name { display: block; margin: 0; font-size: 1.4rem; font-weight: 400; line-height: 1.45; letter-spacing: normal; }
+  :is(cart-items, cart-drawer) .cart-item__details :is(dl, .product-option, .product-option *) { margin: 0; font-size: 1.3rem; font-weight: 400; line-height: 1.45; }
+  :is(cart-items, cart-drawer) .cart-item__details p.product-option:empty { display: none; }
+  :is(cart-items, cart-drawer) .cart-item__details .discounts { margin: 0.2rem 0 0; padding: 0; }
+  :is(cart-items, cart-drawer) .discounts__discount--checkout { margin: 0; font-size: 1.2rem; }
+  :is(cart-items, cart-drawer) .cart-item__totals .cart-item__price-wrapper :is(.price, dd, s) { margin: 0; font-size: 1.4rem; font-weight: 400; line-height: 1.45; }
+  :is(cart-items, cart-drawer) .cart-item__totals .cart-item__price-wrapper s.cart-item__old-price { font-size: 1.3rem; color: rgba(var(--color-foreground), 0.55); text-decoration-thickness: 1px; }
+  :is(cart-items, cart-drawer) .cart-item__totals .cart-item__discounted-prices { display: flex; flex-direction: column; align-items: flex-end; margin: 0; }
+</style>
+
+<style>
+  .discounts__discount--checkout { display: flex; align-items: flex-start; gap: 0.6rem; text-transform: uppercase; font-size: 1.3rem; line-height: 1.5; color: rgba(var(--color-foreground), 0.7); }
+  .discounts__discount--checkout svg { width: 1.4rem; height: 1.4rem; flex: none; margin-top: 0.25rem; }
+  .totals:has(+ ul .cart-total-savings), .totals:has(+ ul .cart-total-savings) > * { margin-bottom: 0; padding-bottom: 0; }
+  .totals + ul:has(.cart-total-savings) { margin: 0.4rem 0 0.8rem; padding: 0; }
+  .discounts__discount--checkout.cart-total-savings { justify-content: flex-start; font-weight: 400; color: rgb(var(--color-foreground)); margin: 0; }
+</style>

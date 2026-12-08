@@ -50,6 +50,14 @@
   class="icon-with-text icon-with-text--{{ block.settings.layout }} list-unstyled{% if text_only_all_items %} icon-with-text--text-only{% endif %} {%- if class %} {{ class }} {% endif -%}"
   {{ block.shopify_attributes }}
 >
+  {%- if delivery_text != blank -%}
+    <li class="icon-with-text__item">
+      {%- render 'icon-benefit', icon: 'benefit_delivery' -%}
+      <span class="inline-richtext">
+        {{- delivery_text -}}
+      </span>
+    </li>
+  {%- endif -%}
   {%- unless heading_empty_1 -%}
     <li class="icon-with-text__item">
       {%- if block.settings.image_1 == null -%}

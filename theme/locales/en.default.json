@@ -350,6 +350,13 @@
     }
   },
   "sections": {
+    "subscribe_offer": {
+      "tag": "Welcome -20% on your first order",
+      "title": "Subscribe and pay {{ price }}",
+      "success": "Subscribed. Use the same email at checkout and the 20% is applied automatically.",
+      "consent": "You can unsubscribe at any time. Privacy policy",
+      "total_savings": "Total savings {{ amount }}"
+    },
     "delivery_price": {
       "text": "Parcel locker delivery {{ price }}, free from 50 €"
     },
