@@ -18,12 +18,26 @@
     endif
   endif
 -%}
+{%- if cart.item_count > 0 -%}
+  <p class="cart-welcome-thanks cart-welcome-thanks--applied" role="status">{{ 'sections.subscribe_offer.thanks_applied' | t }}</p>
+  {%- if show_offer -%}
+    <p class="cart-welcome-thanks cart-welcome-thanks--subscribed" role="status">{{ 'sections.subscribe_offer.success' | t }}</p>
+  {%- endif -%}
+  <style>
+    .cart-welcome-thanks { display: none; margin: 0.4rem 0 0.8rem; font-weight: 600; }
+    html.welcome-applied .cart-welcome-thanks--applied { display: block; }
+    html.welcome-subscribed:not(.welcome-applied) .cart-welcome-thanks--subscribed { display: block; }
+    html.welcome-applied .cart-subscribe-offer { display: none; }
+  </style>
+{%- endif -%}
 {%- if show_offer -%}
   {{ 'component-newsletter.css' | asset_url | stylesheet_tag }}
   <div class="cart-subscribe-offer">
+    {%- if id == 'CartDrawerSubscribe' -%}
+      <a href="{{ routes.cart_url }}#CartPageSubscribe" class="cart-subscribe-offer__title cart-subscribe-offer__link">{{ 'sections.subscribe_offer.title' | t }} <span aria-hidden="true">→</span></a>
+    {%- else -%}
     {%- form 'customer', id: id, class: 'newsletter-form', return_to: routes.cart_url -%}
       <input type="hidden" name="contact[tags]" value="newsletter">
-      <p class="cart-subscribe-offer__success" role="status"{% if form.posted_successfully? %} data-newsletter-success{% endif %}>{{ 'sections.subscribe_offer.success' | t }}</p>
         <details class="cart-subscribe-offer__details"{% if form.errors %} open{% endif %}>
           <summary class="cart-subscribe-offer__title">{{ 'sections.subscribe_offer.title' | t }} <span aria-hidden="true">→</span></summary>
           <div class="newsletter-form__field-wrapper">
@@ -51,6 +65,7 @@
           </small>
         </details>
     {%- endform -%}
+    {%- endif -%}
   </div>
   <style>
     .cart-subscribe-offer { margin: 0.4rem 0 0.8rem; text-align: left; }
@@ -60,27 +75,11 @@
     .cart-subscribe-offer__title span { display: inline-block; text-decoration: none; }
     .cart-subscribe-offer__details[open] .cart-subscribe-offer__title { margin-bottom: 0.8rem; text-decoration: none; }
     .cart-subscribe-offer__details[open] .cart-subscribe-offer__title span { display: none; }
-    .cart-subscribe-offer__success { display: none; margin: 0; font-weight: 600; }
-    html.welcome-subscribed .cart-subscribe-offer__success { display: block; }
-    html.welcome-subscribed .cart-subscribe-offer__details { display: none; }
+    .cart-subscribe-offer__link { color: inherit; }
+    html.welcome-subscribed .cart-subscribe-offer__details, html.welcome-subscribed .cart-subscribe-offer__link { display: none; }
     .cart-subscribe-offer__consent { display: block; margin-top: 0.4rem; font-size: 1.1rem; }
     .cart-subscribe-offer__consent a { text-decoration: underline; }
     .cart-subscribe-offer .field__label { visibility: hidden; }
     .cart-subscribe-offer .field__input::placeholder { color: rgb(var(--color-foreground)); opacity: 0.6; }
   </style>
-  <script>
-    (() => {
-      const key = 'bymello:welcome-subscribed';
-      const justSubscribed = new URLSearchParams(location.search).get('customer_posted') === 'true';
-      try {
-        if (justSubscribed) sessionStorage.setItem(key, '1');
-        if (justSubscribed || sessionStorage.getItem(key)) document.documentElement.classList.add('welcome-subscribed');
-      } catch {}
-      if (justSubscribed && location.hash.endsWith('Subscribe')) {
-        window.addEventListener('load', () => {
-          document.getElementById('CartPageSubscribe')?.scrollIntoView({ block: 'center' });
-        }, { once: true });
-      }
-    })();
-  </script>
 {%- endif -%}

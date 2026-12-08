@@ -1,29 +1,40 @@
 <script>
   (() => {
-    const emailKey = 'bymello:subscribe-email';
-    const confirmedKey = 'bymello:subscribe-confirmed';
+    const pendingKey = 'bymello:subscribe-pending';
+    const thanksKey = 'bymello:subscribe-thanks';
     const source = 'welcome-discount';
+    const pendingLifetime = 10 * 60 * 1000;
+    const retryDelays = [0, 2000, 3000, 5000, 10000, 20000];
     let running = false;
+
+    const readPending = () => {
+      try {
+        const pending = JSON.parse(sessionStorage.getItem(pendingKey));
+        if (pending && Date.now() - pending.at < pendingLifetime) return pending;
+        sessionStorage.removeItem(pendingKey);
+      } catch {}
+      return null;
+    };
+
+    const showThanks = (state) => {
+      sessionStorage.setItem(thanksKey, state);
+      document.documentElement.classList.add(`welcome-${state}`);
+    };
 
     document.addEventListener('submit', (event) => {
       const form = event.target;
       if (!form.querySelector?.('input[name="form_type"][value="customer"]')) return;
       const email = form.querySelector('input[name="contact[email]"]')?.value.trim();
-      if (email) sessionStorage.setItem(emailKey, email);
+      if (email) sessionStorage.setItem(pendingKey, JSON.stringify({ email, at: Date.now() }));
     }, true);
 
-    const onCartPage = () => location.pathname.replace(/\/$/, '').endsWith('/cart');
-
-    const attachEmailToCart = async (email) => {
-      const root = window.Shopify.routes.root;
-      const cart = await (await fetch(`${root}cart.js`)).json();
-      if (!cart.item_count) return false;
+    const attachEmailToCart = async (email, cartToken) => {
       const response = await fetch('/api/2026-07/graphql.json', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           query: 'mutation($id: ID!, $email: String!) { cartBuyerIdentityUpdate(cartId: $id, buyerIdentity: { email: $email }) { cart { lines(first: 100) { nodes { discountAllocations { discountedAmount { amount } } } } } } }',
-          variables: { id: `gid://shopify/Cart/${cart.token}`, email }
+          variables: { id: `gid://shopify/Cart/${cartToken}`, email }
         })
       });
       const result = await response.json();
@@ -31,27 +42,43 @@
       return lines.some((line) => line.discountAllocations.length > 0);
     };
 
+    const onCartPage = () => location.pathname.replace(/\/$/, '').endsWith('/cart');
+
     const applyDiscount = async () => {
-      const email = sessionStorage.getItem(emailKey);
-      if (!email || !sessionStorage.getItem(confirmedKey) || running) return;
+      const pending = readPending();
+      if (!pending || running) return;
       running = true;
       try {
-        for (let attempt = 0; attempt < 5; attempt += 1) {
-          if (await attachEmailToCart(email)) {
-            sessionStorage.removeItem(emailKey);
-            sessionStorage.removeItem(confirmedKey);
-            if (onCartPage()) location.reload();
-            else if (typeof publish === 'function') publish(PUB_SUB_EVENTS.cartUpdate, { source });
-            break;
+        const cart = await (await fetch(`${window.Shopify.routes.root}cart.js`)).json();
+        if (cart.item_count) {
+          for (const delay of retryDelays) {
+            await new Promise((resolve) => setTimeout(resolve, delay));
+            if (await attachEmailToCart(pending.email, cart.token)) {
+              sessionStorage.removeItem(pendingKey);
+              showThanks('applied');
+              if (onCartPage()) location.reload();
+              else if (typeof publish === 'function') publish(PUB_SUB_EVENTS.cartUpdate, { source });
+              break;
+            }
           }
-          await new Promise((resolve) => setTimeout(resolve, 2000));
         }
       } catch {}
       running = false;
     };
 
-    if (new URLSearchParams(location.search).get('customer_posted') === 'true') {
-      sessionStorage.setItem(confirmedKey, '1');
+    const openOffer = () => {
+      if (location.hash !== '#CartPageSubscribe') return;
+      const details = document.getElementById('CartPageSubscribe')?.querySelector('details');
+      if (!details) return;
+      document.querySelector('cart-drawer.active')?.close();
+      details.open = true;
+      details.scrollIntoView({ block: 'center' });
+    };
+
+    const thanks = sessionStorage.getItem(thanksKey);
+    if (thanks) document.documentElement.classList.add(`welcome-${thanks}`);
+    if (new URLSearchParams(location.search).get('customer_posted') === 'true' && thanks !== 'applied') {
+      showThanks('subscribed');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -62,5 +89,8 @@
       }
       applyDiscount();
     });
+
+    window.addEventListener('load', openOffer);
+    window.addEventListener('hashchange', openOffer);
   })();
 </script>
