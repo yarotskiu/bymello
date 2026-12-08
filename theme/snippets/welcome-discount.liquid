@@ -5,7 +5,25 @@
     const source = 'welcome-discount';
     const pendingLifetime = 10 * 60 * 1000;
     const retryDelays = [0, 2000, 3000, 5000, 10000, 20000];
+    const frameName = 'bymello-subscribe-frame';
     let running = false;
+
+    const submitInBackground = (form) => {
+      if (!document.getElementsByName(frameName).length) {
+        const frame = document.createElement('iframe');
+        frame.name = frameName;
+        frame.hidden = true;
+        document.body.append(frame);
+      }
+      form.target = frameName;
+    };
+
+    const setStatus = (state) => {
+      document.querySelectorAll('.cart-subscribe-offer__status').forEach((status) => {
+        status.textContent = status.dataset[state] ?? '';
+        status.hidden = !state;
+      });
+    };
 
     const readPending = () => {
       try {
@@ -25,7 +43,12 @@
       const form = event.target;
       if (!form.querySelector?.('input[name="form_type"][value="customer"]')) return;
       const email = form.querySelector('input[name="contact[email]"]')?.value.trim();
-      if (email) sessionStorage.setItem(pendingKey, JSON.stringify({ email, at: Date.now() }));
+      if (!email) return;
+      sessionStorage.setItem(pendingKey, JSON.stringify({ email, at: Date.now() }));
+      if (!form.closest('.cart-subscribe-offer')) return;
+      submitInBackground(form);
+      setStatus('pending');
+      setTimeout(applyDiscount, 2000);
     }, true);
 
     const attachEmailToCart = async (email, cartToken) => {
@@ -54,6 +77,7 @@
           for (const delay of retryDelays) {
             await new Promise((resolve) => setTimeout(resolve, delay));
             if (await attachEmailToCart(pending.email, cart.token)) {
+              setStatus('');
               sessionStorage.removeItem(pendingKey);
               showThanks('applied');
               if (onCartPage()) location.reload();
@@ -61,18 +85,10 @@
               break;
             }
           }
+          if (readPending()) setStatus('failed');
         }
       } catch {}
       running = false;
-    };
-
-    const openOffer = () => {
-      if (location.hash !== '#CartPageSubscribe') return;
-      const details = document.getElementById('CartPageSubscribe')?.querySelector('details');
-      if (!details) return;
-      document.querySelector('cart-drawer.active')?.close();
-      details.open = true;
-      details.scrollIntoView({ block: 'center' });
     };
 
     const thanks = sessionStorage.getItem(thanksKey);
@@ -89,8 +105,5 @@
       }
       applyDiscount();
     });
-
-    window.addEventListener('load', openOffer);
-    window.addEventListener('hashchange', openOffer);
   })();
 </script>
