@@ -539,6 +539,7 @@
   },
   "sections": {
     "subscribe_offer": {
+      "thanks_applied": "Ačiū, kad užsiprenumeravote! 20 % nuolaida pritaikyta.",
       "title": "Užsiprenumeruokite ir gaukite 20 % nuolaidą pirmam užsakymui",
       "success": "Užsiprenumeravote. Apmokėdami nurodykite tą patį el. paštą – 20 % nuolaida bus pritaikyta automatiškai.",
       "consent": "Atsisakyti galite bet kada",

@@ -360,6 +360,7 @@
   },
   "sections": {
     "subscribe_offer": {
+      "thanks_applied": "Paldies, ka abonējāt! 20 % atlaide ir piemērota.",
       "title": "Abonējiet un saņemiet 20 % atlaidi pirmajam pasūtījumam",
       "success": "Abonements apstiprināts. Noformējot norādiet to pašu e-pastu, un 20 % atlaide tiks piemērota automātiski.",
       "consent": "Atrakstīties varat jebkurā laikā",
