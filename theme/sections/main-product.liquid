@@ -156,8 +156,13 @@
                   </a>
 
                   {%- if product.vendor != blank -%}
+                    {%- assign vendor_collection = collections[product.vendor | handle] -%}
                     <div class="product__vendor">
-                      <a href="{{ routes.root_url }}pages/{{ product.vendor | handle }}">{{ product.vendor }}</a>
+                      {%- if vendor_collection != blank -%}
+                        <a href="{{ vendor_collection.url }}">{{ product.vendor }}</a>
+                      {%- else -%}
+                        {{ product.vendor }}
+                      {%- endif -%}
                     </div>
                   {%- endif -%}
                 </div>
