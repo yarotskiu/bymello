@@ -156,7 +156,8 @@
                   </a>
 
                   {%- if product.vendor != blank -%}
-                    {%- assign vendor_collection = collections[product.vendor | handle] -%}
+                    {%- assign vendor_handle = product.vendor | handle -%}
+                    {%- assign vendor_collection = collections[vendor_handle] -%}
                     <div class="product__vendor">
                       {%- if vendor_collection != blank -%}
                         <a href="{{ vendor_collection.url }}">{{ product.vendor }}</a>
