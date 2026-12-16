@@ -1203,3 +1203,14 @@
 
 /* Bymello: smaller BESTSELLER/NEW badges on product cards */
 .card__badge .badge{padding:.3rem .8rem;font-size:1.1rem;}
+
+/* Shop by You: the noscript fallback is not a second photo. */
+@media screen and (min-width: 990px) {
+  [id$="__collection_list_RXGMLR"] .media.media--hover-effect > img:only-of-type {
+    transition: transform 0.75s cubic-bezier(0.2, 0.75, 0.5, 1);
+  }
+  [id$="__collection_list_RXGMLR"] .card-wrapper:hover .media.media--hover-effect > img:first-child:only-of-type {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
